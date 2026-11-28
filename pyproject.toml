@@ -1,0 +1,19 @@
+[project]
+name = "a6700-dormant-lab"
+version = "0.1.0"
+description = "Standalone Sony ILCE-6700 (FW 2.00) dormant feature research lab and 1-by-1 RAM-only test bench"
+requires-python = ">=3.10"
+dependencies = [
+  "PySide6>=6.6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[project.scripts]
+dormant-lab-gui = "dormant_lab.gui:run"
+
+[tool.setuptools.packages.find]
+where = ["src"]

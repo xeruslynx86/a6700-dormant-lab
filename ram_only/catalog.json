@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "category": "ram_only_viable",
+  "target_body": "ILCE-6700 (DZ)",
+  "target_firmware": "2.00",
+  "appfw_sha256": "e65fd595052be5d0e98ce8000dfcb94f90a2f8309de70ef140375052009b0ef3",
+  "features": [
+    {
+      "id": "network_streaming",
+      "rank": 1,
+      "title": "In-Camera Network Streaming (RTMP / SRT)",
+      "grade": "A",
+      "fx30_status": "ENABLED",
+      "risk": "LOW",
+      "summary": "Direct RTMP / SRT live streaming from camera over Wi-Fi or USB networking without a capture card.",
+      "why_ram_viable": "Pure AP/Linux networking & UI feature. Full C++ sequences, 7 PRMs, 13 HAITA rules, 69 VALs, and 8 BKIDs already exist inside a6700 FW 2.00 appFw.so, and all 5 PIDs are enabled on FX30 6.01.",
+      "open_unknowns": "Verify whether Sony's Linux streaming helper binaries/libraries exist in /usr on a6700 and trace PT_LOAD[1] menu permission bytes for DZ (col 6).",
+      "nvram_revert_note": "Switch Network Streaming OFF before powering down camera so no stale streaming BKID persists across stock reboot.",
+      "pids": [
+        { "pid": "0x05bd", "flag_va": "0x03f175ac", "before": "0x00", "after": "0x01", "prm": "PRM_setting_movie_network_streaming_streaming", "values": 2 },
+        { "pid": "0x05bf", "flag_va": "0x03f175bc", "before": "0x00", "after": "0x01", "prm": "PRM_setting_delivery_image_quality_set_image_quality", "values": 4 },
+        { "pid": "0x05c0", "flag_va": "0x03f175c4", "before": "0x00", "after": "0x01", "prm": "PRM_setting_delivery_image_quality_set_resolution", "values": 4 },
+        { "pid": "0x05c1", "flag_va": "0x03f175cc", "before": "0x00", "after": "0x01", "prm": "PRM_setting_delivery_image_quality_set_frame_rate", "values": 4 },
+        { "pid": "0x05c4", "flag_va": "0x03f175dc", "before": "0x00", "after": "0x01", "prm": "PRM_setting_movie_network_streaming_movie_rec_dur_distribution", "values": 2 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "sequence_change_network_streaming_mode_on::run()",
+        "sequence_change_network_streaming_mode_off::run()",
+        "start_network_streaming()",
+        "set_network_streaming_format()",
+        "set_live_streaming_battery_level_opt()"
+      ],
+      "search_terms": ["network_streaming", "delivery_image_quality"]
+    },
+    {
+      "id": "iptc_serial",
+      "rank": 2,
+      "title": "IPTC Metadata (22 Slots) & Serial Number Embedding",
+      "grade": "A",
+      "fx30_status": "ENABLED (0x0483)",
+      "risk": "LOW",
+      "summary": "Embed custom IPTC press/copyright presets and camera serial number directly into captured stills.",
+      "why_ram_viable": "Pure AP EXIF/IPTC metadata pipeline with zero CP involvement. 6 PRMs, 5 BKIDs, and full IPTC list/slot C++ sequences compiled into a6700 FW 2.00.",
+      "open_unknowns": "Trace PT_LOAD[1] menu visibility bytes for Setup -> File / IPTC Information in DZ column 6.",
+      "nvram_revert_note": "Set Write IPTC Info & Write Serial Number back to OFF before power-off if testing stock-clean state.",
+      "pids": [
+        { "pid": "0x0483", "flag_va": "0x03f17274", "before": "0x00", "after": "0x01", "prm": "PRM_setting_still_write_iptc_info", "values": 22 },
+        { "pid": "0x0487", "flag_va": "0x03f1727c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_still_write_serial_number", "values": 2 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "sequence_get_iptc_exist_list",
+        "sequence_get_iptc_slot_info",
+        "sequence_get_regist_iptc_mp_list"
+      ],
+      "search_terms": ["iptc", "write_serial_number"]
+    },
+    {
+      "id": "power_zoom_speed",
+      "rank": 3,
+      "title": "Power Zoom Speed Control (1st/2nd Standby & Rec)",
+      "grade": "A",
+      "fx30_status": "ENABLED (0x04d8..0x04db)",
+      "risk": "LOW",
+      "summary": "Fine-grained 8-step Power Zoom speed presets split independently for Standby vs Recording.",
+      "why_ram_viable": "Clean AP lens-control parameters; 5 PRMs, 10 BKIDs, and all four set_{1st,2nd}_zoom_spd_by_direction_{stby,rec} C++ handlers are present and active on FX30 6.01.",
+      "open_unknowns": "Requires an E-mount Power Zoom (PZ) lens to verify live speed stepping; trace DZ menu column bytes.",
+      "nvram_revert_note": "Reset custom zoom speeds to default before rebooting stock.",
+      "pids": [
+        { "pid": "0x04d7", "flag_va": "0x03f1735c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_zoom_speed", "values": 3 },
+        { "pid": "0x04d8", "flag_va": "0x03f17364", "before": "0x00", "after": "0x01", "prm": "PRM_setting_1st_zoom_spd_stby", "values": 8 },
+        { "pid": "0x04d9", "flag_va": "0x03f1736c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_2nd_zoom_spd_stby", "values": 8 },
+        { "pid": "0x04da", "flag_va": "0x03f17374", "before": "0x00", "after": "0x01", "prm": "PRM_setting_1st_zoom_spd_rec", "values": 8 },
+        { "pid": "0x04db", "flag_va": "0x03f1737c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_2nd_zoom_spd_rec", "values": 8 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "set_1st_zoom_spd_by_direction_rec()",
+        "set_1st_zoom_spd_by_direction_stby()",
+        "set_2nd_zoom_spd_by_direction_rec()",
+        "set_2nd_zoom_spd_by_direction_stby()"
+      ],
+      "search_terms": ["zoom_spd"]
+    },
+    {
+      "id": "audio_pro_toggles",
+      "rank": 4,
+      "title": "Pro Audio Toggles (Level Display, Signal Volume, HDMI Audio)",
+      "grade": "A",
+      "fx30_status": "A6700-lineage / Disabled",
+      "risk": "LOW",
+      "summary": "Unlock Audio Recording Level Display toggle, 6-step Audio Signals Volume, and HDMI Audio Output mute toggle.",
+      "why_ram_viable": "Pure AP display/audio-routing settings with complete sequences (sequence_set_audio_recording_level_display, sequence_set_audio_signals_volume) and minimal exclusion dependencies.",
+      "open_unknowns": "Trace PT_LOAD[1] menu permission bytes for each of the 3 settings in DZ column 6.",
+      "nvram_revert_note": "Low risk; toggle back to stock defaults before power-off.",
+      "pids": [
+        { "pid": "0x04cb", "flag_va": "0x03f1734c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_audio_recording_level_display", "values": 2 },
+        { "pid": "0x069c", "flag_va": "0x03f176fc", "before": "0x00", "after": "0x01", "prm": "PRM_setting_audio_signals_volume", "values": 6 },
+        { "pid": "0x06aa", "flag_va": "0x03f1771c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_mov_hdmi_audio_output", "values": 2 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "sequence_set_audio_recording_level_display::run()",
+        "sequence_set_audio_signals_volume"
+      ],
+      "search_terms": ["audio_recording_level_display", "audio_signals_volume", "mov_hdmi_audio_output"]
+    },
+    {
+      "id": "custom_grid_lines",
+      "rank": 5,
+      "title": "Custom Grid Lines (Sony Paid License Feature)",
+      "grade": "A",
+      "fx30_status": "LICENSE_GATED",
+      "risk": "LOW",
+      "summary": "Load up to 4 custom PNG framing grid overlays from SD card (normally a $149 Sony upgrade license).",
+      "why_ram_viable": "Entire feature is already compiled into AP (9 PRMs, 2 HAITA, 12 BKIDs, sequence_custom_grid_line_upload_partial_data). Gated by an AP license-state check rather than a disabled PID.",
+      "open_unknowns": "Disassemble the license-check getter guarding custom_grid_line in appFw.so to find the single RAM state/branch to patch.",
+      "nvram_revert_note": "Disable custom grid overlay before stock reboot; SD PNG files remain harmless.",
+      "pids": [],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "PRM_is_exist_custom_grid_line0..3",
+        "PRM_custom_grid_line_has_crop_area0..3",
+        "sequence_custom_grid_line_upload_partial_data"
+      ],
+      "search_terms": ["custom_grid_line"]
+    },
+    {
+      "id": "hdmi_raw_16bit",
+      "rank": 6,
+      "title": "16-bit HDMI RAW Output (24p/25p/30p/50p/60p)",
+      "grade": "B",
+      "fx30_status": "ENABLED (0x06a5/0x06a6)",
+      "risk": "MEDIUM",
+      "summary": "Output 16-bit linear RAW over HDMI to an external recorder (Atomos Ninja / Blackmagic Video Assist) with frame-rate and color-gamut controls.",
+      "why_ram_viable": "Full AP stack compiled in (7 PRMs, 11 HAITA, 72 VALs, 12 FUNCs, 3 BKIDs) and active on same-sensor FX30 6.01.",
+      "open_unknowns": "Must bypass PRM_HAITA_setting_raw_output_*_FEATURE_MANAGER_menu_item AND test on real HDMI RAW recorder to verify whether a6700 CP + micro-HDMI TX transmit RAW frames.",
+      "nvram_revert_note": "Turn RAW Output OFF before disconnecting or powering off so HDMI does not stay in RAW mode on stock boot.",
+      "pids": [
+        { "pid": "0x06a5", "flag_va": "0x03f17704", "before": "0x00", "after": "0x01", "prm": "PRM_setting_raw_output", "values": 2 },
+        { "pid": "0x06a6", "flag_va": "0x03f1770c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_raw_output_frame_rate", "values": 6 },
+        { "pid": "0x06a7", "flag_va": "0x03f17714", "before": "0x00", "after": "0x01", "prm": "PRM_setting_color_gamut_for_raw_out", "values": 3 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "sequence_change_hdmi_resolution::set_raw_output()",
+        "convert_hdmi_output_frame_rate()",
+        "set_movie_raw_color_gamut_i()"
+      ],
+      "search_terms": ["raw_output", "color_gamut_for_raw_out"]
+    },
+    {
+      "id": "dynamic_active",
+      "rank": 7,
+      "title": "Dynamic Active Stabilization (ACTIVE_PLUS)",
+      "grade": "B",
+      "fx30_status": "DISABLED (ZV-E1 Feature)",
+      "risk": "MEDIUM",
+      "summary": "Unlock ZV-E1's stronger Dynamic Active EIS value inside existing Movie SteadyShot menu.",
+      "why_ram_viable": "Parent PID is already enabled; AP value-support byte (0x03ed654c) and leaf 0x3a3 menu gate (file 0x4b7b93a / PT_LOAD[1] VA 0x04b8b93a) are already mapped & parked in Powerful6700.",
+      "open_unknowns": "Major unknown: does a6700 CP firmware (cpapp-b.bin) execute ACTIVE_PLUS EIS or silently fall back / error? Perfect 1-by-1 RAM-only live experiment.",
+      "nvram_revert_note": "Switch SteadyShot back to Standard or Active (not Dynamic Active) before powering off camera.",
+      "pids": [],
+      "extra_byte_sites": [
+        { "tag": "active_plus_val_support", "elf_va": "0x03ed654c", "before": "0x00", "after": "0x01", "note": "VAL_setting_movie_steadyshot_MOVIE_STEADYSHOT_ACTIVE_PLUS initializer flag (.rodata)" },
+        { "tag": "leaf_0x3a3_menu_gate", "elf_va": "0x04b8b93a", "before": "0x00", "after": "0x01", "note": "Leaf 0x3a3 menu gate in PT_LOAD[1] (file offset 0x4b7b93a + 0x10000 PT_LOAD[1] delta)" }
+      ],
+      "cpp_evidence": [
+        "VAL_setting_movie_steadyshot_MOVIE_STEADYSHOT_ACTIVE_PLUS",
+        "PRM_setting_movie_steadyshot",
+        "6 HAITA rules & 40 VALs in appFw.so"
+      ],
+      "search_terms": ["ACTIVE_PLUS", "movie_steadyshot"]
+    },
+    {
+      "id": "cinematic_vlog",
+      "rank": 8,
+      "title": "Cinematic Vlog Mode (ZV-E1 Look / Mood / 2.35:1)",
+      "grade": "B",
+      "fx30_status": "DISABLED (ZV-E1 Feature)",
+      "risk": "MEDIUM",
+      "summary": "ZV-E1's one-touch Cinematic Vlog mode with S-Cinetone/Clean/Chic/Fresh/Mono Looks, Moods, AF transition speed, and 2.35:1 Cinemascope framing.",
+      "why_ram_viable": "5 PRMs, 4 HAITA, 14 VALs, 22 BKIDs, set_movie_letter_box_i(), and focus_area_zone_adjust_i() are compiled into a6700 FW 2.00.",
+      "open_unknowns": "Check PRM_FEATURE_MANAGER_product_concept (OTHER vs VLOGCAM) gate and whether CP renders 2.35:1 letterbox mask properly.",
+      "nvram_revert_note": "Switch Cinematic Vlog Setting OFF before power-off.",
+      "pids": [
+        { "pid": "0x04f5", "flag_va": "0x03f173ac", "before": "0x00", "after": "0x01", "prm": "PRM_setting_cinematic_mode", "values": 2 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "set_movie_letter_box_i()",
+        "focus_area_zone_adjust_i()",
+        "PRM_setting_cinematic_mode"
+      ],
+      "search_terms": ["cinematic_mode", "movie_letter_box"]
+    },
+    {
+      "id": "framing_stabilizer",
+      "rank": 9,
+      "title": "Framing Stabilizer & Object Follow Assist",
+      "grade": "B",
+      "fx30_status": "PARTIAL (MANUAL_ONLY on LAX)",
+      "risk": "MEDIUM",
+      "summary": "ZV-E1 Framing Stabilizer (keeps subject pinned in frame while walking) and extended Fixed-Camera / Object Follow Assist controls.",
+      "why_ram_viable": "11 PRMs, 7 HAITA, 30 VALs, 22 BKIDs, and full sequence_set_eframing_object_follow_assist_lock::run() are already in a6700 FW 2.00.",
+      "open_unknowns": "a6700 already ships basic Auto Framing; verify CP eframing crop engine supports walking Framing Stabilizer mode.",
+      "nvram_revert_note": "Disable Framing Stabilizer / Object Follow Assist before powering off.",
+      "pids": [
+        { "pid": "0x04d4", "flag_va": "0x03f17354", "before": "0x00", "after": "0x01", "prm": "PRM_setting_object_follow_assist", "values": 2 },
+        { "pid": "0x04f3", "flag_va": "0x03f1739c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_fixed_camera_setting", "values": 2 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "sequence_set_eframing_object_follow_assist_lock::run()",
+        "sequence_set_eframing",
+        "set_fixed_camera_framing_speed_by_remote()"
+      ],
+      "search_terms": ["object_follow_assist", "fixed_camera_setting", "eframing"]
+    },
+    {
+      "id": "wired_lan_ipsec",
+      "rank": 10,
+      "title": "Wired LAN (USB-C Ethernet) & IPSec",
+      "grade": "B",
+      "fx30_status": "DISABLED",
+      "risk": "LOW",
+      "summary": "Tethered Wired LAN networking over a USB-C Ethernet dongle (plus IPSec security option) for fast FTP / PC Remote / Streaming.",
+      "why_ram_viable": "Pure AP/Linux network manager code: sequence_{start,stop,connected,disconnected}_pc_remote_wired_lan and DHCP/IP RTTI are present.",
+      "open_unknowns": "Check via read-only probe whether Linux USB-Ethernet kernel modules (r8152 / ax88179_178a / cdc_ether) are present in /usr/kmod/ on a6700.",
+      "nvram_revert_note": "Turn Wired LAN OFF before stock reboot.",
+      "pids": [
+        { "pid": "0x05d7", "flag_va": "0x03f17614", "before": "0x00", "after": "0x01", "prm": "PRM_setting_wired_lan_connection", "values": 2 },
+        { "pid": "0x05e6", "flag_va": "0x03f1761c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_ipsec_selecting", "values": 2 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "sequence_start_pc_remote_wired_lan",
+        "sequence_connected_pc_remote_wired_lan",
+        "PRM_setting_wired_lan_connection"
+      ],
+      "search_terms": ["wired_lan", "ipsec"]
+    },
+    {
+      "id": "pixel_shift",
+      "rank": 11,
+      "title": "Pixel Shift Multi Shooting (4-Shot & 16-Shot)",
+      "grade": "B",
+      "fx30_status": "DISABLED (Crashed FX30 via raw BK4)",
+      "risk": "HIGH",
+      "summary": "Sub-pixel IBIS multi-frame capture (4-image true-RGB & 16-image super-resolution) combinable in Sony Imaging Edge Desktop.",
+      "why_ram_viable": "Full AP implementation (sequence_start_pixel_shift_multi_shoot::run(), 24 VALs, 6 BKIDs) plus parent/child PIDs (0x04b5, 0x0730, 0x0731) mapped & parked in Powerful6700.",
+      "open_unknowns": "HIGH CAUTION: OlliV hit a boot-loop on FX30 when writing raw BK4 0x02cf02ca. MUST test strictly RAM-only (never touch flash/BK4) and verify CP IBIS shift command support first.",
+      "nvram_revert_note": "CRITICAL: Switch Drive Mode back to Single Shooting (OFF) BEFORE powering off camera. Never leave Pixel Shift selected in NVRAM.",
+      "pids": [
+        { "pid": "0x04b5", "flag_va": "0x03f17324", "before": "0x00", "after": "0x01", "prm": "PRM_setting_px_shift_multi_shoot", "values": 3 },
+        { "pid": "0x0730", "flag_va": "0x03f177f4", "before": "0x00", "after": "0x01", "prm": "SUB_PID_pixel_shift_4_image", "values": 2 },
+        { "pid": "0x0731", "flag_va": "0x03f177fc", "before": "0x00", "after": "0x01", "prm": "SUB_PID_pixel_shift_16_image", "values": 2 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "sequence_start_pixel_shift_multi_shoot::run()",
+        "PRM_setting_px_shift_multi_shoot",
+        "12 edits mapped & parked in Powerful6700 a6700-2.00.json"
+      ],
+      "search_terms": ["px_shift", "pixel_shift"]
+    },
+    {
+      "id": "still_log_embed_lut",
+      "rank": 12,
+      "title": "Embedded LUT / Still Log Shooting / PPLUT Link",
+      "grade": "B",
+      "fx30_status": "ENABLED (Video User LUTs)",
+      "risk": "LOW",
+      "summary": "Investigate dormant Embedded LUT file metadata and Picture-Profile-to-LUT / Still Log linking beyond stock video User LUTs.",
+      "why_ram_viable": "18 PRMs, 66 BKIDs, sequence_select_lut::send_lut(), set_param_lut_embedded_msg_i(), and set_pplut_link() already exist in AP.",
+      "open_unknowns": "Diff active video User LUT paths vs disabled Still Log / embed_lut_file HAITA gates.",
+      "nvram_revert_note": "Reset Picture Profile / Log Shooting to OFF before reboot.",
+      "pids": [],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "sequence_select_lut::send_lut()",
+        "set_param_lut_embedded_msg_i()",
+        "set_pplut_link()",
+        "BKID_APP_MR_setting_embed_lut_file"
+      ],
+      "search_terms": ["embed_lut", "pplut_link", "user_lut"]
+    },
+    {
+      "id": "c2pa_digital_signature",
+      "rank": 13,
+      "title": "Cryptographic Digital Signature (C2PA / Authenticity)",
+      "grade": "B",
+      "fx30_status": "ENABLED (License-Gated)",
+      "risk": "LOW",
+      "summary": "In-camera cryptographic image/video signing (Sony Camera Authenticity Solution / C2PA).",
+      "why_ram_viable": "7 PRMs, 16 HAITA, 124 VALs, full key-gen & public-key export sequences, and PRM_FEATURE_MANAGER_heif_digital_signature is literally SUPPORT on DZ!",
+      "open_unknowns": "Likely requires Sony GAIA license / ICRYPT hardware keystore provisioning; AP unlock can reveal UI & test key-gen error codes.",
+      "nvram_revert_note": "Set Digital Signature OFF before reboot.",
+      "pids": [
+        { "pid": "0x06b6", "flag_va": "0x03f1774c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_still_digital_signature", "values": 2 },
+        { "pid": "0x06b7", "flag_va": "0x03f17754", "before": "0x00", "after": "0x01", "prm": "PRM_setting_movie_digital_signature", "values": 2 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "sequence_create_key_for_digital_signature",
+        "sequence_export_public_key_for_digital_signature",
+        "PRM_FEATURE_MANAGER_heif_digital_signature = SUPPORT on DZ"
+      ],
+      "search_terms": ["digital_signature"]
+    },
+    {
+      "id": "evf_face_flash_utility",
+      "rank": 14,
+      "title": "Utility Pack (EVF Mag, Flash Shift, Picture Effect, Remote Save)",
+      "grade": "C",
+      "fx30_status": "MIXED",
+      "risk": "LOW",
+      "summary": "Smaller dormant AP utility settings: EVF Magnification (0x0684), Flash Firing Timing Shift (0x0529/0x0735), Legacy Picture Effect (0x0531), Gen-2 Face Frame/Priority (0x0552/0x0556), and PC Remote Dual Save (0x059e/0x059f).",
+      "why_ram_viable": "Pure AP settings with verified disabled-table VAs and standard C++ handlers; ideal low-risk practice targets for verifying your 1-by-1 RAM workflow.",
+      "open_unknowns": "Verify overlap with a6700's newer Gen-4 Subject Recognition UI for 0x0552/0x0556.",
+      "nvram_revert_note": "Return any enabled utility toggles to OFF/Standard before stock reboot.",
+      "pids": [
+        { "pid": "0x0684", "flag_va": "0x03f176c4", "before": "0x00", "after": "0x01", "prm": "PRM_setting_view_finder_magnifi", "values": 2 },
+        { "pid": "0x0529", "flag_va": "0x03f1743c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_shift_flash_firing_timing_on", "values": 2 },
+        { "pid": "0x0735", "flag_va": "0x03f1780c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_shift_flash_firing_timing", "values": 26 },
+        { "pid": "0x0531", "flag_va": "0x03f17444", "before": "0x00", "after": "0x01", "prm": "PRM_setting_picture_effect", "values": 8 },
+        { "pid": "0x0552", "flag_va": "0x03f17454", "before": "0x00", "after": "0x01", "prm": "PRM_setting_face_detect_frame_disp", "values": 2 },
+        { "pid": "0x0556", "flag_va": "0x03f1745c", "before": "0x00", "after": "0x01", "prm": "PRM_setting_priority_on_registered_face", "values": 2 },
+        { "pid": "0x059e", "flag_va": "0x03f174f4", "before": "0x00", "after": "0x01", "prm": "PRM_setting_remote_settings_jpeg_jpeg_save_img", "values": 2 },
+        { "pid": "0x059f", "flag_va": "0x03f174fc", "before": "0x00", "after": "0x01", "prm": "PRM_setting_remote_settings_heif_heif_save_img", "values": 2 }
+      ],
+      "extra_byte_sites": [],
+      "cpp_evidence": [
+        "sequence_set_shift_flash_firing_timing",
+        "set_face_frame_mode_i()",
+        "set_face_record_priority_mode_i()"
+      ],
+      "search_terms": ["view_finder_magnifi", "shift_flash_firing_timing", "picture_effect"]
+    }
+  ]
+}

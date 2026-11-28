@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+data/
+local_binaries/
+ram_only/generated/
+ram_only/payloads/*.so
+*.egg-info/
+*.bin
+*.DAT

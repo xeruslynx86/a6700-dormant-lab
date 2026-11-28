@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "category": "non_ram_only",
+  "target_body": "ILCE-6700 (DZ)",
+  "target_firmware": "2.00",
+  "features": [
+    {
+      "id": "shutter_angle",
+      "bucket": "CP_OR_CUSTOM_CODE_REQUIRED",
+      "title": "Native Shutter Angle (180° / Degrees Mode)",
+      "a6700_evidence": "0 PRMs, 0 BKIDs, 0 HAITA, 0 sequences (only 2 empty C++ RTTI type stubs: setting_shutter_angle_t / setting_mode_shutter_t).",
+      "fx30_comparison": "FX30 FW 6.01 has all 34 symbols (PRM_setting_shutter_angle, PRM_setting_mode_shutter, FUNC_shutter_angle_{next,prev}_seq).",
+      "why_not_ram_flag": "Sony branched a6700 FW 2.00 before shipping Shutter Angle in Cinema Line updates. There is no dormant Sony implementation to turn on with flag flips.",
+      "alternative_path": "Requires writing custom injected AArch64 code (calculating shutter speed = fps * 360 / angle on frame-rate changes + custom OSD/menu hook), or waiting for a newer Sony FW base."
+    },
+    {
+      "id": "native_anamorphic_desqueeze",
+      "bucket": "CP_OR_CUSTOM_CODE_REQUIRED",
+      "title": "Native Anamorphic De-Squeeze Display (1.3x / 2.0x)",
+      "a6700_evidence": "Only 1 extern stub (BKID_APP_extern_de_squeeze_disp); 0 PRMs, 0 sequences.",
+      "fx30_comparison": "FX30 FW 6.01 has PRM_setting_de_squeeze_disp + sequence_set_de_squeeze_disp::run() + update_yuv_area().",
+      "why_not_ram_flag": "Not compiled into a6700 FW 2.00 AP.",
+      "alternative_path": "Requires CP Thumb .text display-scaler patching (the approach pioneered by Himpq/Pilot), not simple AP RAM flag flips."
+    },
+    {
+      "id": "dci_4k_xavc_si",
+      "bucket": "CP_OR_CUSTOM_CODE_REQUIRED",
+      "title": "XAVC S-I DCI 4K (4096×2160)",
+      "a6700_evidence": "Only 1 extern stub (BKID_APP_extern_dci_4k_rec_frame_rate); 0 PRMs.",
+      "fx30_comparison": "FX30 FW 6.01 has 18 full PRM_setting_*_xavc_s_i_dci_4k* parameters.",
+      "why_not_ram_flag": "Not compiled into a6700 FW 2.00 AP or CP codec table.",
+      "alternative_path": "Requires CP encoder table + AP codec-menu code injection (similar in complexity to Open Gate CP+AP work)."
+    },
+    {
+      "id": "burst_speed_boost_15fps",
+      "bucket": "CP_OR_CUSTOM_CODE_REQUIRED",
+      "title": "Continuous Shooting Speed Boost (15+ fps) & E-Shutter Custom FPS",
+      "a6700_evidence": "AP has 0x04b6 (PRM_setting_custom_spot_boost_set), 0x06cf..0x06d2 (spot_boost0..3, 71 VALs), and 0x049e..0x04a1 (drive_mode_dial_*_in_electric_shutter).",
+      "fx30_comparison": "Disabled on both a6700 2.00 and FX30 6.01 (A9 III / A1 lineage).",
+      "why_not_ram_flag": "While AP registration tables exist, the actual 11 fps continuous burst ceiling is enforced in CP RTOS (cpapp-b.bin) sensor/shutter timing loops.",
+      "alternative_path": "Requires CP disassembly/patching (cpapp-b.bin) and CP-RAM or persistent CP modification (see Powerful6700 issue #4)."
+    },
+    {
+      "id": "pre_capture_time_shift",
+      "bucket": "CP_OR_CUSTOM_CODE_REQUIRED",
+      "title": "Pre-Capture / Time-Shift Shooting (0x04ab)",
+      "a6700_evidence": "0x04ab PRM_setting_time_shift exists in disabled table (0x03f172fc), but has 0 HAITA, 0 VALs, 0 sequences, only 2 BKIDs.",
+      "fx30_comparison": "Absent on FX30 6.01 (introduced on A9 III / A1 II).",
+      "why_not_ram_flag": "Stub only — neither the AP UI nor the CP ring-buffer pre-capture pipeline is implemented in a6700 FW 2.00.",
+      "alternative_path": "Not unlockable via flags; requires full custom CP ring-buffer implementation."
+    },
+    {
+      "id": "timecode_preset",
+      "bucket": "CP_OR_CUSTOM_CODE_REQUIRED",
+      "title": "Timecode Preset / User Bits UI",
+      "a6700_evidence": "Low-level sequence_sys_set_timecode_* symbols exist, but 0 PRM_setting_* and 0 BKID_APP_* parameters in a6700 FW 2.00.",
+      "fx30_comparison": "Full TC/UB suite on FX30 6.01.",
+      "why_not_ram_flag": "No AP settings/menu model compiled into a6700 FW 2.00.",
+      "alternative_path": "Would require custom UI/RPC wrapper calling low-level sequence_sys_set_timecode_* directly."
+    },
+    {
+      "id": "hfr_buffered_video",
+      "bucket": "CP_OR_CUSTOM_CODE_REQUIRED",
+      "title": "HFR Buffered Super-Slow-Motion (0x046a..0x046d)",
+      "a6700_evidence": "4 disabled PIDs (0x046a..0x046d) + 10 BKIDs, but 0 HAITA, 0 VALs, 0 sequences.",
+      "fx30_comparison": "Disabled stub on both bodies.",
+      "why_not_ram_flag": "Legacy RX100/RX0 stacked-DRAM sensor stub; IMX684 lacks on-sensor DRAM buffer.",
+      "alternative_path": "Use native 4K120 / FHD240 S&Q modes."
+    },
+    {
+      "id": "dual_sd_slots",
+      "bucket": "HARDWARE_IMPOSSIBLE",
+      "title": "Dual Card Slots / CFexpress / Relay Recording",
+      "a6700_evidence": "14 disabled PIDs (0x0402..0x040d, 0x047c..0x047e, 0x049a); PRM_FEATURE_MANAGER_num_of_media_slot = SINGLE, support_cfexpress = NONE.",
+      "fx30_comparison": "Enabled on FX30 (dual CFexpress A / SD slots).",
+      "why_not_ram_flag": "a6700 physically has only 1 SD UHS-II card slot.",
+      "alternative_path": "None (hardware limit)."
+    },
+    {
+      "id": "video_8k_xavc_hs",
+      "bucket": "HARDWARE_IMPOSSIBLE",
+      "title": "8K XAVC HS Video (0x0411..0x0437)",
+      "a6700_evidence": "6 disabled PIDs (0x0411, 0x0417, 0x0418, 0x042f, 0x0436, 0x0437).",
+      "fx30_comparison": "Disabled on both (A1 / A7RV 50–61 MP bodies only).",
+      "why_not_ram_flag": "26 MP IMX684 sensor (6192×4128) does not have 7680×4320 pixels.",
+      "alternative_path": "Use 6K Open Gate RAM mod (6192×4128 / 3:2) for maximum sensor readout."
+    },
+    {
+      "id": "internal_nd_filter",
+      "bucket": "HARDWARE_IMPOSSIBLE",
+      "title": "Internal Electronic Variable ND Filter (0x050f)",
+      "a6700_evidence": "Disabled PID 0x050f (PRM_setting_nd_filter) at 0x03f1740c.",
+      "fx30_comparison": "Disabled on both (FX6 / FX9 hardware only).",
+      "why_not_ram_flag": "No physical liquid-crystal variable ND element in front of the sensor.",
+      "alternative_path": "External screw-on or magnetic variable ND filter."
+    },
+    {
+      "id": "global_anti_distortion_shutter",
+      "bucket": "HARDWARE_IMPOSSIBLE",
+      "title": "Global / Anti-Distortion Shutter (0x04be, 0x04b3)",
+      "a6700_evidence": "Disabled PIDs 0x04be / 0x04b3; PRM_FEATURE_MANAGER_electronic_shutter = ROLLING_SHUTTER.",
+      "fx30_comparison": "Disabled on both (A9 III global-shutter / stacked-sensor bodies).",
+      "why_not_ram_flag": "IMX684 is a rolling-shutter BSI CMOS sensor (~15 ms readout).",
+      "alternative_path": "Use mechanical shutter for fast-moving stills."
+    },
+    {
+      "id": "super35_crop_toggle",
+      "bucket": "HARDWARE_IMPOSSIBLE",
+      "title": "Super 35mm Full-Frame Crop Toggle (0x0471)",
+      "a6700_evidence": "Disabled PID 0x0471 (PRM_setting_super_35mm) at 0x03f17254; image_size_switch_onemount = NOT_SUPPORT.",
+      "fx30_comparison": "Disabled on both (full-frame A7IV/FX3 feature).",
+      "why_not_ram_flag": "a6700's sensor is already APS-C / Super 35mm.",
+      "alternative_path": "Use Clear Image Zoom for digital crop."
+    },
+    {
+      "id": "missing_ports_ir_mic",
+      "bucket": "HARDWARE_IMPOSSIBLE",
+      "title": "PC Synchro Terminal (0x0528), IR Remote (0x06b1), 3-Capsule Mic Directivity (0x04c9)",
+      "a6700_evidence": "Disabled PIDs 0x0528, 0x06b1, 0x04c9.",
+      "fx30_comparison": "Absent on a6700 hardware.",
+      "why_not_ram_flag": "a6700 has no PC flash sync socket, no front IR receiver diode, and no ZV-E1 3-capsule directional mic array.",
+      "alternative_path": "Use hot-shoe PC adapter, Bluetooth remote (RMT-P1BT), or MI-shoe digital mic (ECM-M1)."
+    }
+  ]
+}
