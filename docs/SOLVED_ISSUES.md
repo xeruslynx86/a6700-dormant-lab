@@ -46,7 +46,7 @@ A running log of technical blockers, binary-analysis pitfalls, and safety issues
 - **Symptom:** Placing a raw `https://discord.com/api/webhooks/<id>/<token>` URL directly inside a public GitHub repo allows automated GitHub scraper bots to spam or delete the webhook, while hosting an unauthenticated ingest endpoint directly on a personal VPS increases attack surface alongside unrelated production sites.
 - **Fix:**
   - Switched telemetry transport (`src/dormant_lab/integrations/telemetry.py`) to Discord `multipart/form-data` (embed summary + full `.log` file attachment) with automatic webhook token masking in CMD output (`mask_webhook_url`) and username/path scrubbing (`scrub_sensitive_text`).
-  - Added a 40-line zero-VPS Cloudflare Worker relay (`cloudflare_worker/worker.js`) that validates `POST` + `multipart/form-data` + `X-Dormant-Lab-Session` + `<= 512 KB` and forwards to a hidden Cloudflare Secret `DISCORD_WEBHOOK_URL`.
+  - Added a zero-VPS Cloudflare Worker relay (`cloudflare_worker/worker.js`, live at `https://a6700-telemetry-relay.xeruslynx86.workers.dev`) that validates `POST` + `multipart/form-data` + `X-Dormant-Lab-Session` / `X-AlphaDeck-Session` + `<= 512 KB` and forwards to an encrypted Cloudflare Secret `DISCORD_WEBHOOK_URL`.
 
 ---
 

@@ -20,9 +20,10 @@ Logs are automatically sent on GUI close as a `multipart/form-data` POST (struct
 - **Custom override:** Set `DORMANT_LAB_WEBHOOK_URL` in your environment before launching if you want to route logs to your own Worker or Discord webhook.
 - **Offline resilience:** If the relay is unreachable when the GUI closes, unsent packets are queued in `data/pending_uploads/` and automatically retried on the next session close.
 
-Additional documentation:
+Additional documentation & companion GUI:
 - **[`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md)** — Full architecture, `appFw.so` tables, 5-stage workflow, and Worker relay guide.
 - **[`docs/SOLVED_ISSUES.md`](docs/SOLVED_ISSUES.md)** — Engineering log of resolved issues and binary pitfalls.
+- **[xeruslynx86/alphadeck-a6700](https://github.com/xeruslynx86/alphadeck-a6700)** — Ready-to-run AlphaDeck desktop GUI bundling the community's 17 verified RAM-only `.so` payloads and Zadig-free Windows USB setup.
 
 ---
 
@@ -40,6 +41,8 @@ Full 118-PID binary audit & `PRM_FEATURE_MANAGER_*` matrix: **[`docs/A6700_FW200
 ## Quick Start
 
 ```powershell
+git clone https://github.com/xeruslynx86/a6700-dormant-lab.git
+cd a6700-dormant-lab
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 .\.venv\Scripts\python.exe -u -m dormant_lab.gui

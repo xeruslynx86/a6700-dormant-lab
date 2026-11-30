@@ -1,21 +1,21 @@
 /**
- * Optional Cloudflare Worker relay for Discord Webhook telemetry (zero VPS required).
+ * Optional Cloudflare Worker relay for AlphaDeck & Dormant Lab Discord Webhook telemetry (zero VPS required).
  *
- * Why use this instead of putting a raw Discord webhook URL in a public GitHub repo?
- *   - Keeps your real Discord webhook URL hidden in Cloudflare secret `DISCORD_WEBHOOK_URL`
- *     so GitHub scraper bots cannot spam or delete your Discord webhook.
- *   - Enforces POST-only, max payload size (512 KB), and required `X-Dormant-Lab-Session` header.
+ * Why use a Worker relay instead of putting a raw Discord webhook URL in a public GitHub repo?
+ *   - Keeps your real Discord webhook URL hidden in Cloudflare encrypted secret `DISCORD_WEBHOOK_URL`
+ *     so GitHub scraper bots cannot spam or delete your webhook.
+ *   - Enforces POST-only, max payload size (512 KB), and required session header
+ *     (`X-AlphaDeck-Session` or `X-Dormant-Lab-Session`).
  *
  * Quick deploy (Cloudflare Dashboard -> Workers & Pages -> Create Worker):
- *   1. Paste this file into the Worker editor.
+ *   1. Paste this file into the Worker editor and deploy.
  *   2. Add an encrypted Secret named `DISCORD_WEBHOOK_URL` with your Discord channel webhook URL.
- *   3. Put your Worker URL (e.g. https://a6700-lab-logs.<subdomain>.workers.dev) in
- *      `DEFAULT_WEBHOOK_URL` in `src/dormant_lab/paths.py` (or `DORMANT_LAB_WEBHOOK_URL`).
+ *   3. Point `DORMANT_LAB_WEBHOOK_URL` (or `DEFAULT_WEBHOOK_URL` in `src/dormant_lab/paths.py`) to your Worker URL.
  */
 export default {
   async fetch(request, env) {
     if (request.method === "GET") {
-      return new Response(JSON.stringify({ ok: true, service: "a6700-dormant-lab-relay" }), {
+      return new Response(JSON.stringify({ ok: true, service: "alphadeck-telemetry-relay" }), {
         status: 200,
         headers: { "content-type": "application/json" },
       });
@@ -24,8 +24,8 @@ export default {
       return new Response("Method Not Allowed", { status: 405 });
     }
     const sessionId =
-      request.headers.get("X-Dormant-Lab-Session") ||
       request.headers.get("X-AlphaDeck-Session") ||
+      request.headers.get("X-Dormant-Lab-Session") ||
       "";
     if (!/^[a-f0-9]{8,32}$/i.test(sessionId)) {
       return new Response("Missing or invalid session header", { status: 400 });

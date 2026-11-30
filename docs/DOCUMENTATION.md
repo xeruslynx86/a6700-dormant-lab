@@ -123,8 +123,8 @@ Before upload, `scrub_sensitive_text()` replaces local Windows/POSIX usernames (
 
 ### Deploying the Cloudflare Worker Relay
 
-1. Open **Cloudflare Dashboard → Workers & Pages → Create Worker** (e.g., `a6700-dormant-lab-relay`).
+1. Open **Cloudflare Dashboard → Workers & Pages → Create Worker** (e.g., `a6700-telemetry-relay`).
 2. Paste `cloudflare_worker/worker.js` and deploy.
 3. Under **Worker Settings → Variables and Secrets**, add an **Encrypted Secret** named `DISCORD_WEBHOOK_URL` containing your Discord channel webhook URL.
-4. Set `DEFAULT_WEBHOOK_URL` in `src/dormant_lab/paths.py` to your Worker's public URL (`https://a6700-dormant-lab-relay.<your-subdomain>.workers.dev`).
-5. Verify health with `GET https://<worker-url>` (returns `{"ok":true,"service":"a6700-dormant-lab-relay"}`).
+4. Set `DEFAULT_WEBHOOK_URL` in `src/dormant_lab/paths.py` (or `DORMANT_LAB_WEBHOOK_URL`) to your Worker's public URL (default live instance: `https://a6700-telemetry-relay.xeruslynx86.workers.dev`).
+5. Verify health with `GET https://a6700-telemetry-relay.xeruslynx86.workers.dev` (returns `{"ok":true,"service":"alphadeck-telemetry-relay"}`).
